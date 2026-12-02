@@ -170,7 +170,7 @@
   W.BoardLink={score:function(app,o){
     if(stopped||app!==APP)return;o=o||{};
     if(got)applyScore(o);else{pend.push(o);load()}
-    report(false);
+    report(/^(vk|ve|vy|xr|m1|m2|rd)$/.test(APP));
   }};
   /* 사용 시간: 화면이 보이고 30초 안에 손을 댄 시간만 센다 */
   var last=Date.now(),IDLE=30000,tick=0;
