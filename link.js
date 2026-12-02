@@ -83,7 +83,7 @@
   /* M1·M2 Reading 화면: 연 Reading 번호를 바로 보드에 남긴다(끝내기 전에도 "Reading N"이 보이게) */
   var OPENR=0;try{var _rm=/\/m[12]-reading\/reading_(\d+)\.html/.exec(location.pathname);if(_rm&&(APP==="m1"||APP==="m2"))OPENR=+_rm[1]}catch(e){}
   var SRV="https://script.google.com/macros/s/AKfycbyGjwU2UXP8hoRLn0VThkus7bj_ZnGc12ByvFXuFDVtPSz-GmyumnDd2CkLSBWJw81I/exec";
-  var BOARD="https://nolbada.github.io/board/?back=1",IDLE_MIN=10;
+  var BOARD="https://nolbada.github.io/board/?back=1",IDLE_MIN=20;
   var ss,ls;try{ss=W.sessionStorage;ls=W.localStorage;ls.getItem("x")}catch(e){return}
   var q=new URLSearchParams(location.search),bn=q.get("bn"),bc=q.get("bc");
   if(bn){
@@ -151,10 +151,10 @@
   function stop(){stopped=true;try{ss.removeItem("bl-who")}catch(e){}var b=D.getElementById("bl-back");if(b)b.remove()}
   /* 묶어 저장(261118): 화면을 닫거나 보드로 돌아갈 때(keep)는 바로 보내고, 그 밖에는 20초에 한 번만 보낸다. 그 사이 바뀐 것은 다음 번에 한꺼번에 간다 */
   var lastRep=0,repT=null,GAP=20000;
-  function report(keep){
+  function report(keep,gap){
     if(stopped)return;
     if(!keep&&got){
-      var wait=GAP-(Date.now()-lastRep);
+      var wait=(gap||GAP)-(Date.now()-lastRep);
       if(wait>0){if(!repT)repT=setTimeout(function(){repT=null;report(false)},wait+50);return}
     }
     if(repT){clearTimeout(repT);repT=null}
@@ -180,7 +180,7 @@
     if(stopped||D.visibilityState!=="visible"||Date.now()-last>IDLE)return;
     acc++;tick++;
     if(tick%30===0){try{ls.setItem("bd-t",String(Date.now()))}catch(e){}}
-    if(tick===12||tick%60===0)report(false);
+    if(tick===12||tick%60===0)report(false,300000);
   },1000);
   D.addEventListener("visibilitychange",function(){if(D.visibilityState==="hidden")report(true)});
   W.addEventListener("pagehide",function(){report(true)});
