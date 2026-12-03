@@ -332,6 +332,6 @@
 
 /* 261125: vita 연결 - 학생 홈에서 활동을 눌러 들어온 경우에만 "← 오늘의 학습" 바와 완료 기록을 쓴다. 내용은 vita/nav.js 한 곳에만 있고, 여기서는 불러오기만 한다. 홈에서 들어오지 않았으면 아무것도 하지 않는다. */
 (function(){try{
-  if(window.__vnav||sessionStorage.getItem('vita-in')!=='1')return;
-  var s=document.createElement('script');s.src='https://nolbada.github.io/vita/nav.js';(document.head||document.documentElement).appendChild(s);
+  if(window.__vnav)return;
+  var s=document.createElement('script');s.src='https://nolbada.github.io/vita/'+(sessionStorage.getItem('vita-in')==='1'?'nav.js':'sync.js');(document.head||document.documentElement).appendChild(s);
 }catch(e){}})();
