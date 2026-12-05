@@ -333,6 +333,7 @@ async function stSet(k){
   else if(k==='memo')u.memo=$('stmemo').value.trim();
   try{await F.updateDoc(F.doc(db,'sc',s.id),u);for(var q in u)s[q]=u[q];drawDetail()}catch(e){if(m)m.textContent=' 실패: '+(e&&e.code||'')}
 }
+window.stSet=stSet;
 function pubAct(w){
   var m=$('pubmsg');
   try{
