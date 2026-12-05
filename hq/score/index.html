@@ -318,7 +318,7 @@ $('detail').onclick=async function(e){
   if(act==='cancel'){drawDetail()}
   if(act==='del'){delRow(+t.getAttribute('data-i'))}
 };
-async function stBox(s){
+function stBox(s){
   var o=s.out,h='<div class="box" style="margin-top:10px"><div class="muted">재원 상태 (실전 모의고사 줄세우기 표시용)</div><div class="row" style="margin-top:6px"><button class="sm" onclick="stSet(\'out\')">'+(o?'재원으로 되돌리기':'퇴원 처리')+'</button>';
   if(o)h+=' <label><input type="checkbox" id="stcmp" '+(s.cmp?'checked':'')+' onchange="stSet(\'cmp\')"> 비교군으로 남기기</label> <label><input type="checkbox" id="sthid" '+(s.hid?'checked':'')+' onchange="stSet(\'hid\')"> 이름 숨김</label> <input id="sthn" value="'+(s.hn||'')+'" placeholder="번호" style="width:56px" onchange="stSet(\'hn\')">';
   h+='</div><div class="row" style="margin-top:6px"><input id="stmemo" value="'+esc(s.memo||'')+'" placeholder="한 줄 메모 (예: 충북대 진학)" style="width:260px"> <button class="sm" onclick="stSet(\'memo\')">메모 저장</button> <span class="muted" id="stmsg"></span></div></div>';
@@ -334,7 +334,7 @@ async function stSet(k){
   try{await F.updateDoc(F.doc(db,'sc',s.id),u);for(var q in u)s[q]=u[q];drawDetail()}catch(e){if(m)m.textContent=' 실패: '+(e&&e.code||'')}
 }
 window.stSet=stSet;
-function pubAct(w){
+async function pubAct(w){
   var m=$('pubmsg');
   try{
     if(w==='pubmk'){var tok=newTok();await F.setDoc(F.doc(db,'sc_p',tok),pubData(cur));await F.updateDoc(F.doc(db,'sc',cur.id),{pub:tok});cur.pub=tok}
