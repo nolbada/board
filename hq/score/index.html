@@ -288,20 +288,21 @@ function drawDetail(){
   if(sc.length){var pf=sc.filter(function(x){return x>=100}).length;st+=stat(CC.school,avg(sc),'학교 시험 평균',sc.length+'회'+(pf?' · 100점 '+pf+'회':''))}
   if(nt.length){st+=stat(CC.natl,avg(nt),'전국 모고 평균',nt.length+'회 · 최근 '+nt[nt.length-1])}
   if(ne.length){st+=stat(CC.nelt,'상위 '+ne[ne.length-1]+'%','넬트 최근',ne.length>1?'처음 상위 '+ne[0]+'% · 최고 상위 '+Math.min.apply(null,ne)+'%':'')}
-  if(mk.length){st+=stat(CC.mock,avg(mk),'학원 모고 평균',mk.length+'회 · 최근 '+mk[mk.length-1])}
+  if(mk.length){st+=stat(CC.mock,avg(mk),'학원·학교 모고 평균',mk.length+'회 · 최근 '+mk[mk.length-1])}
   if(ak.length){st+=stat(CC.acad,avg(ak),'학원 영역별 평균',ak.length+'회 · 최근 '+ak[ak.length-1])}
   h+='<div class="bar"><button id="back">목록</button>'+(s.pub?'<button id="lkone">이 학생 링크 복사</button>':'')+'</div><div class="hd"><h2>'+esc(s.name)+'</h2><span class="muted">'+esc(s.cls)+' · '+esc(s.school)+'</span></div><div class="muted">입회 '+fd(s.joined)+(span(s.joined)?' · 함께한 지 '+span(s.joined):'')+'</div>';
+  h+=stBox(s);
   h+='<div class="box" style="margin-top:10px">'+(s.pub?'<div class="muted">학생·학부모 공유 링크 (이 학생 기록만 보임)</div><div style="word-break:break-all;margin:4px 0 8px">'+esc(location.origin+'/board/s/?k='+s.pub)+'</div><button class="sm" id="pubrf">지금 갱신</button> <button class="sm" id="pubof">공유 끄기</button>':'<button class="sm" id="pubmk">공유 링크 만들기</button> <span class="muted">이 학생 기록만 따로 볼 수 있는 링크</span>')+'<span class="muted" id="pubmsg"></span></div>';
   st=recentTiles(s);if(st)h+='<div class="sts" style="grid-template-columns:repeat(2,1fr)">'+st+'</div>';
   h+=chart('학교 시험 점수',pts(s,['school'],'s'),{min:0,max:100,grid:[0,50,100],color:'#CF1F4F',note:'속이 빈 점은 날짜가 대략이거나 확인이 필요한 값'});
   h+=chart('전국 모고 점수',pts(s,['natl'],'s'),{min:0,max:100,grid:[0,50,100],color:'#2F6FD6'});
-  h+=chart('학원 모고 점수',pts(s,['mock'],'s'),{min:0,max:100,grid:[0,50,100],color:'#2E9E6B'});
+  h+=chart('학원·학교 모고 점수',pts(s,['mock'],'s'),{min:0,max:100,grid:[0,50,100],color:'#3B4CCA'});
   h+=chart('학원 영역별 점수',pts(s,['acad'],'s'),{min:0,max:100,grid:[0,50,100],color:'#8CB82B'});
   h+=chart('넬트 상위 %',pts(s,'nelt','p'),{min:0,max:100,grid:[0,25,50,75,100],color:'#7A45D1',inv:true});
-  h+='<h3>기록 (최신순)</h3>'+legend()+'<div class="row" style="margin-bottom:8px">'+(function(L){return L.map(function(q){return '<button class="sm'+(flt===q[0]?' pri':'')+'" data-act="flt" data-v="'+q[0]+'">'+q[1]+'</button>'}).join('')})([['all','전체'],['school','학교'],['natl','전국 모고'],['nelt','넬트']])+'</div><div class="row" style="margin-bottom:8px">'+(function(L){return L.map(function(q){return '<button class="sm'+(flt===q[0]?' pri':'')+'" data-act="flt" data-v="'+q[0]+'">'+q[1]+'</button>'}).join('')})([['mock','학원 모고'],['acad','학원 영역별']])+'</div>';
+  h+='<h3>기록 (최신순)</h3>'+legend()+'<div class="row" style="margin-bottom:8px">'+(function(L){return L.map(function(q){return '<button class="sm'+(flt===q[0]?' pri':'')+'" data-act="flt" data-v="'+q[0]+'">'+q[1]+'</button>'}).join('')})([['all','전체'],['school','학교'],['natl','전국 모고'],['nelt','넬트']])+'</div><div class="row" style="margin-bottom:8px">'+(function(L){return L.map(function(q){return '<button class="sm'+(flt===q[0]?' pri':'')+'" data-act="flt" data-v="'+q[0]+'">'+q[1]+'</button>'}).join('')})([['mock','학원·학교 모고'],['acad','학원 영역별']])+'</div>';
   var yr='';
   for(var i=s.rec.length-1;i>=0;i--){var r=s.rec[i];if(FL[flt].indexOf(r.c)<0)continue;var y=String(r.d).slice(0,4);if(y!==yr){yr=y;h+='<div class="yr">'+y+'</div>'}h+=recCard(r,i,true)}
-  h+='<h3>기록 추가</h3><div class="box"><div class="row"><select id="at">'+TYPES.map(function(t){return '<option>'+esc(t)+'</option>'}).join('')+'</select><input type="date" id="ad" value="'+today()+'"><input id="as" placeholder="점수" style="width:90px"><input id="am" placeholder="메모" style="width:160px"><input id="an" placeholder="시험명(모고) 고1 25년3월" style="width:150px"><button class="pri" id="aadd">추가</button><span id="amsg" class="muted"></span></div></div>';
+  h+='<h3>기록 추가</h3><div class="box"><div class="row"><select id="at">'+TYPES.map(function(t){return '<option>'+esc(t)+'</option>'}).join('')+'</select><input type="date" id="ad" value="'+today()+'"><input id="as" placeholder="점수" style="width:90px"><input id="am" placeholder="메모" style="width:160px"><input id="an" placeholder="시험명(모고) 고1 25년3월" style="width:150px"><select id="ao"><option>학원</option><option>학교</option><option>셀프</option></select><button class="pri" id="aadd">추가</button><span id="amsg" class="muted"></span></div></div>';
   $('detail').innerHTML=h;
 }
 $('detail').onclick=async function(e){
@@ -317,7 +318,22 @@ $('detail').onclick=async function(e){
   if(act==='cancel'){drawDetail()}
   if(act==='del'){delRow(+t.getAttribute('data-i'))}
 };
-async function pubAct(w){
+async function stBox(s){
+  var o=s.out,h='<div class="box" style="margin-top:10px"><div class="muted">재원 상태 (실전 모의고사 줄세우기 표시용)</div><div class="row" style="margin-top:6px"><button class="sm" onclick="stSet(\'out\')">'+(o?'재원으로 되돌리기':'퇴원 처리')+'</button>';
+  if(o)h+=' <label><input type="checkbox" id="stcmp" '+(s.cmp?'checked':'')+' onchange="stSet(\'cmp\')"> 비교군으로 남기기</label> <label><input type="checkbox" id="sthid" '+(s.hid?'checked':'')+' onchange="stSet(\'hid\')"> 이름 숨김</label> <input id="sthn" value="'+(s.hn||'')+'" placeholder="번호" style="width:56px" onchange="stSet(\'hn\')">';
+  h+='</div><div class="row" style="margin-top:6px"><input id="stmemo" value="'+esc(s.memo||'')+'" placeholder="한 줄 메모 (예: 충북대 진학)" style="width:260px"> <button class="sm" onclick="stSet(\'memo\')">메모 저장</button> <span class="muted" id="stmsg"></span></div></div>';
+  return h;
+}
+async function stSet(k){
+  var s=cur,u={},m=$('stmsg');
+  if(k==='out'){u.out=!s.out;if(u.out){u.cmp=!!s.cmp}else{u.cmp=false;u.hid=false}}
+  else if(k==='cmp')u.cmp=$('stcmp').checked;
+  else if(k==='hid'){u.hid=$('sthid').checked;if(u.hid&&!s.hn)u.hn=1+Math.max.apply(null,[0].concat(S.map(function(x){return +x.hn||0})))}
+  else if(k==='hn')u.hn=parseInt($('sthn').value)||0;
+  else if(k==='memo')u.memo=$('stmemo').value.trim();
+  try{await F.updateDoc(F.doc(db,'sc',s.id),u);for(var q in u)s[q]=u[q];drawDetail()}catch(e){if(m)m.textContent=' 실패: '+(e&&e.code||'')}
+}
+function pubAct(w){
   var m=$('pubmsg');
   try{
     if(w==='pubmk'){var tok=newTok();await F.setDoc(F.doc(db,'sc_p',tok),pubData(cur));await F.updateDoc(F.doc(db,'sc',cur.id),{pub:tok});cur.pub=tok}
@@ -347,7 +363,7 @@ async function addRec(){
   if(!d||!sv){$('amsg').textContent='날짜와 점수를 넣어 주세요';return}
   var r={t:t,c:catOf(t),d:d,r:sv,src:'teacher',ok:1};var n=parseFloat(sv);
   r.v={};if(!isNaN(n)){if(r.c==='nelt')r.v.p=n;else r.v.s=n}
-  if(m)r.m=m;var an=$('an').value.trim();if(an&&r.c==='mock')r.n=an;
+  if(m)r.m=m;var an=$('an').value.trim();if(an&&r.c==='mock'){r.n=an;r.o=$('ao').value;r.g=grp(cur);r.y=ay(r)}
   cur.rec.push(r);cur.rec.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});
   await save(cur);drawDetail();
 }
