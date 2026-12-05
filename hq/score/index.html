@@ -161,8 +161,8 @@ var TYPES=[];
 TYPES.push('전국(모고)','학원(모고)','학원','넬트');
 var REV=['불확실','파싱불가','여러값','값이상','날짜확인','점수형식확인','점수없음','대략','같은날중복?'];
 var SRC={school:{n:'학교 시험',cats:['school','natl']},nelt:{n:'넬트',cats:['nelt']},mock:{n:'학원 시험',cats:['mock','acad']},mogo:{n:'실전 모의고사',cats:['mock']}};
-var CC={school:'#CF1F4F',natl:'#2F6FD6',mock:'#2E9E6B',acad:'#8CB82B',nelt:'#7A45D1',entry:'#8A9A9D'};
-var CN={school:'학교 시험',natl:'전국 모의고사',mock:'학원 모고',acad:'학원 영역별 시험',nelt:'넬트',entry:'입회 시'};
+var CC={school:'#CF1F4F',natl:'#2F6FD6',mock:'#3B4CCA',acad:'#8C7AE6',nelt:'#7A45D1',entry:'#8A9A9D'};
+var CN={school:'학교 시험',natl:'전국 모의고사',mock:'학원·학교 모고',acad:'학원 영역별 시험',nelt:'넬트',entry:'입회 시'};
 var S=[],IN=[],cur=null,delArm='',flt='all',shown=60;
 var FL={all:['school','natl','mock','acad','nelt','entry'],school:['school'],natl:['natl'],mock:['mock'],acad:['acad'],nelt:['nelt','entry']};
 function val(r){if(!r.v)return null;if(r.c==='nelt'||r.c==='entry')return r.v.p!=null?r.v.p:(r.v.s!=null?r.v.s:null);return r.v.s!=null?r.v.s:null}
@@ -178,6 +178,7 @@ function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fd(d){var p=String(d).split('-');if(p.length<3)return esc(d);var t=new Date(+p[0],+p[1]-1,+p[2]);return esc(d)+'('+WD[t.getDay()]+')'}
 function grp(s){var c=s.cls||'';if(/관리형/.test(c))return '관리형';var m=c.match(/(초등|중1|중2|중3|고1|고2)/);return m?m[1]:'기타'}
+function ay(r){var p=String(r.d||'').split('-');return +p[1]>=3?+p[0]:+p[0]-1}
 function norm(n){return String(n||'').replace(/\s+/g,'')}
 function catOf(t){if(/^(중|고) /.test(t))return 'school';if(t==='전국(모고)')return 'natl';if(t==='학원(모고)')return 'mock';if(t==='학원')return 'acad';if(t==='넬트')return 'nelt';if(t==='입회')return 'entry';return 'school'}
 function needRev(r){if(r.ok)return false;return (r.f||[]).some(function(x){return REV.indexOf(x)>=0})}
@@ -211,7 +212,7 @@ async function loadAll(){
   S=[];sn.forEach(function(d){var x=d.data();x.id=d.id;x.rec=x.rec||[];S.push(x)});
   S.sort(function(a,b){return a.name.localeCompare(b.name,'ko')});
   /* 실전 모의고사 자동 기록: 학생이 제출한 점수를 학생 기록에 합침(같은 시험이 이미 있으면 먼저 기록을 유지) */
-  try{var mg=await F.getDocs(F.collection(db,'mg_in'));for(var mi=0;mi<mg.docs.length;mi++){var md=mg.docs[mi],mx=md.data();var ms=S.filter(function(s){return norm(s.name)===norm(mx.n)})[0];if(!ms)continue;if(!ms.rec.some(function(q){return q.t===mx.m&&q.c==='mock'})){ms.rec.push({t:mx.m,c:'mock',d:mx.d,r:String(mx.s),v:{s:mx.s},src:'mogo',ok:1});ms.rec.sort(function(p,q){return p.d<q.d?-1:p.d>q.d?1:0});await save(ms)}await F.deleteDoc(md.ref)}}catch(e){}
+  try{var mg=await F.getDocs(F.collection(db,'mg_in'));for(var mi=0;mi<mg.docs.length;mi++){var md=mg.docs[mi],mx=md.data();var ms=S.filter(function(s){return norm(s.name)===norm(mx.n)})[0];if(!ms)continue;if(!ms.rec.some(function(q){return q.t===mx.m&&q.c==='mock'})){ms.rec.push({t:mx.m,c:'mock',d:mx.d,r:String(mx.s),v:{s:mx.s},src:'mogo',ok:1,g:grp(ms),y:ay({d:mx.d}),o:'학원'});ms.rec.sort(function(p,q){return p.d<q.d?-1:p.d>q.d?1:0});await save(ms)}await F.deleteDoc(md.ref)}}catch(e){}
   var gs=['전체'];S.forEach(function(s){var g=grp(s);if(gs.indexOf(g)<0)gs.push(g)});
   $('fg').innerHTML=gs.map(function(g){return '<option>'+esc(g)+'</option>'}).join('');
   $('cg').innerHTML=$('fg').innerHTML;
@@ -406,41 +407,46 @@ $('csave').onclick=async function(){
 };
 
 /* ---- 모아보기 ---- */
-function keyOf(r,sk){return (sk==='school'||sk==='mogo')?r.t:r.d.slice(0,7)}
-function okR(r,sk){return SRC[sk].cats.indexOf(r.c)>=0&&(sk!=='mogo'||r.src==='mogo')}
+function keyOf(r,sk){return sk==='mogo'?(r.src==='mogo'?r.t:(r.n||r.t)):(sk==='school'?r.t:r.d.slice(0,7))}
+function okR(r,sk){return SRC[sk].cats.indexOf(r.c)>=0&&(sk!=='mogo'||r.src==='mogo'||/^고[123] /.test(r.n||''))}
 function CX(r,sk){return sk==='mogo'?'#3B4CCA':CC[r.c]}
 var WNL=null;
 async function mgMiss(ex){
 if(!WNL){try{var sn=await F.getDocs(F.collection(db,'wnlist'));WNL=[];sn.forEach(function(d){WNL.push(d.id.replace(/_[^_]*$/,''))})}catch(e){WNL=[]}}
 if(!WNL.length)return;
 if($('cs').value!=='mogo'||$('ce').value!==ex||$('colout').querySelector('.mm'))return;
-var done={};S.forEach(function(s){if(s.rec.some(function(r){return okR(r,'mogo')&&r.t===ex}))done[norm(s.name)]=1});
+var done={};S.forEach(function(s){if(s.rec.some(function(r){return okR(r,'mogo')&&keyOf(r,'mogo')===ex}))done[norm(s.name)]=1});
 var miss=WNL.filter(function(n){return !done[norm(n)]&&S.some(function(s){return norm(s.name)===norm(n)})});
 if(!miss.length)return;
 $('colout').insertAdjacentHTML('beforeend','<h3 class="mm">미제출</h3><div class="muted">'+miss.map(esc).join(' · ')+'</div>');
 }
-function fillEx(){
+function fillEx(){setTimeout(mgUI,0);
   var sk=$('cs').value,cs=SRC[sk].cats,m={};
   S.forEach(function(s){s.rec.forEach(function(r){if(okR(r,sk)&&val(r)!=null){var k=keyOf(r,sk);if(!m[k]||m[k]<r.d)m[k]=r.d}})});
   var ks=Object.keys(m).sort(function(a,b){return m[a]<m[b]?1:-1});
   $('ce').innerHTML='<option value="latest">각자 최신</option>'+ks.map(function(k){return '<option value="'+esc(k)+'">'+esc((sk==='school'||sk==='mogo')?k:k+' 시행')+'</option>'}).join('');
 }
+var MGK=0;
+function mgOK(r){var y=$('cy')?$('cy').value:'y';return y!=='y'||ay(r)===ay({d:today()})}
+function mgRow(o,w){var s=o.s,r=o.r,out=!!s.out;if(!out)MGK++;var gg=r.g||grp(s);var nm=(out&&s.hid)?(String(ay(r)).slice(2)+' '+gg+(s.hn?' ('+s.hn+')':' 졸업생')):esc(s.name);var sub=(out?esc(String(ay(r)))+'학년도 · '+esc(gg)+(s.memo?' · '+esc(s.memo):''):esc(s.cls)+' · '+esc(s.school))+' · '+esc(r.o||'학원');var c=out?'#B9BBC4':CX(r,'mogo');return '<div class="rk" data-id="'+esc(s.id)+'"'+(out?' style="border-style:dashed"':'')+'><div class="n"'+(out?' style="color:#9A9DA8"':'')+'>'+(out?'':MGK)+'</div><div class="nm"'+(out?' style="color:#9A9DA8"':'')+'>'+nm+'<small>'+sub+'</small></div><div class="bar2"><b style="width:'+w+'%;background:'+c+'"></b></div><div class="v" style="color:'+(out?'#9A9DA8':c)+'">'+esc(disp(r))+'</div><div class="d">'+esc(r.d.slice(2))+'</div></div>'}
+function mgUI(){var sk=$('cs').value;if(!$('cy')){var y=document.createElement('select');y.id='cy';y.innerHTML='<option value="y">올해</option><option value="h">학년도 전체</option><option value="a">전체보기</option>';y.onchange=renderCol;$('ce').after(y)}$('cy').style.display=(sk==='mogo'&&$('cm').value==='rank')?'':'none';if(sk!=='mogo')return;var ce=$('ce'),gs={};[].slice.call(ce.options).forEach(function(o){if(o.value==='latest')return;var p=o.value.slice(0,2);(gs[p]=gs[p]||[]).push(o.value)});var cur=ce.value;ce.innerHTML='<option value="latest">각자 최신</option>'+Object.keys(gs).sort().map(function(p){return '<optgroup label="'+p+'">'+gs[p].map(function(k){return '<option value="'+esc(k)+'">'+esc(k)+'</option>'}).join('')+'</optgroup>'}).join('');if(cur)ce.value=cur}
 function renderCol(){
   var sk=$('cs').value,cs=SRC[sk].cats,mode=$('cm').value,g=$('cg').value||'전체',q=norm($('cq').value),ex=$('ce').value;
-  $('ce').style.display=mode==='rank'?'':'none';
+  $('ce').style.display=mode==='rank'?'':'none';if($('cy'))$('cy').style.display=(sk==='mogo'&&mode==='rank')?'':'none';
   var ss=S.filter(function(s){return (g==='전체'||grp(s)===g)&&(!q||norm(s.name).indexOf(q)>=0)});
   var h='',lowBest=(sk==='nelt');
   if(mode==='rank'){
     var rows=[];
     ss.forEach(function(s){
-      var a=s.rec.filter(function(r){return okR(r,sk)&&val(r)!=null&&(ex==='latest'||keyOf(r,sk)===ex)});
-      if(a.length)rows.push({s:s,r:a[a.length-1]});
+      var a=s.rec.filter(function(r){return okR(r,sk)&&val(r)!=null&&(ex==='latest'||keyOf(r,sk)===ex)&&(sk!=='mogo'||mgOK(r))});
+      if(a.length&&!(sk==='mogo'&&s.out&&!($('cy')&&$('cy').value==='a'&&s.cmp)))rows.push({s:s,r:a[a.length-1]});
     });
-    rows.sort(function(a,b){return lowBest?val(a.r)-val(b.r):val(b.r)-val(a.r)});
+    rows.sort(function(a,b){return lowBest?val(a.r)-val(b.r):val(b.r)-val(a.r)});MGK=0;
     $('ccnt').textContent=sk==='mogo'?'':rows.length+'명';
     h=(lowBest?'<div class="muted" style="margin-bottom:8px">상위 %가 낮을수록 위에 보입니다</div>':'');
     rows.forEach(function(o,k){
       var v=val(o.r),w=lowBest?Math.max(2,100-v):Math.max(2,Math.min(100,v));
+      if(sk==='mogo'){h+=mgRow(o,w);return}
       h+='<div class="rk" data-id="'+esc(o.s.id)+'"><div class="n">'+(k+1)+'</div><div class="nm">'+esc(o.s.name)+'<small>'+esc(o.s.cls)+' · '+esc(o.s.school)+'</small></div><div class="bar2"><b style="width:'+w+'%;background:'+CX(o.r,sk)+'"></b></div><div class="v" style="color:'+CX(o.r,sk)+'">'+esc(disp(o.r))+'</div><div class="d">'+esc(o.r.d.slice(2))+'</div></div>';
     });
     if(!rows.length)h='<div class="muted">해당하는 기록이 없습니다</div>';
