@@ -114,7 +114,7 @@ svg text{font-family:inherit}
 
   <section id="t-col" class="hide">
     <div class="bar">
-      <select id="cs"><option value="school">학교 시험</option><option value="nelt">넬트</option><option value="mock">학원 시험</option><option value="mogo">실전 모의고사</option></select>
+      <select id="cs"><option value="school">학교·전국(공식) 시험</option><option value="nelt">넬트</option><option value="mock">학원 시험(모의고사·영역별)</option><option value="mogo">학원 실전 모의고사</option></select>
       <select id="cm"><option value="rank">줄세우기</option><option value="feed">기록 모아보기</option></select>
       <select id="ce"></select>
       <select id="cg"></select>
@@ -160,9 +160,9 @@ var TYPES=[];
 ['중 1','중 2','중 3','고 1','고 2','고 3'].forEach(function(g){['1','2'].forEach(function(h){if(g==='중 3'&&h==='2'){TYPES.push('중 3-2 학기');return}['중간','기말'].forEach(function(k){TYPES.push(g+'-'+h+' '+k)})})});
 TYPES.push('전국(모고)','학원(모고)','학원','넬트');
 var REV=['불확실','파싱불가','여러값','값이상','날짜확인','점수형식확인','점수없음','대략','같은날중복?'];
-var SRC={school:{n:'학교 시험',cats:['school','natl']},nelt:{n:'넬트',cats:['nelt']},mock:{n:'학원 시험',cats:['mock','acad']},mogo:{n:'실전 모의고사',cats:['mock']}};
+var SRC={school:{n:'학교·전국(공식) 시험',cats:['school','natl']},nelt:{n:'넬트',cats:['nelt']},mock:{n:'학원 시험(모의고사·영역별)',cats:['mock','acad']},mogo:{n:'학원 실전 모의고사',cats:['mock']}};
 var CC={school:'#CF1F4F',natl:'#2F6FD6',mock:'#3B4CCA',acad:'#8C7AE6',nelt:'#7A45D1',entry:'#8A9A9D'};
-var CN={school:'학교 시험',natl:'전국 모의고사',mock:'학원·학교 모고',acad:'학원 영역별 시험',nelt:'넬트',entry:'입회 시'};
+var CN={school:'학교 시험',natl:'전국 모의고사(공식)',mock:'학원 모의고사',acad:'학원 영역별 시험',nelt:'넬트',entry:'입회 시'};
 var S=[],IN=[],cur=null,delArm='',flt='all',shown=60;
 var FL={all:['school','natl','mock','acad','nelt','entry'],school:['school'],natl:['natl'],mock:['mock'],acad:['acad'],nelt:['nelt','entry']};
 function val(r){if(!r.v)return null;if(r.c==='nelt'||r.c==='entry')return r.v.p!=null?r.v.p:(r.v.s!=null?r.v.s:null);return r.v.s!=null?r.v.s:null}
@@ -288,7 +288,7 @@ function drawDetail(){
   if(sc.length){var pf=sc.filter(function(x){return x>=100}).length;st+=stat(CC.school,avg(sc),'학교 시험 평균',sc.length+'회'+(pf?' · 100점 '+pf+'회':''))}
   if(nt.length){st+=stat(CC.natl,avg(nt),'전국 모고 평균',nt.length+'회 · 최근 '+nt[nt.length-1])}
   if(ne.length){st+=stat(CC.nelt,'상위 '+ne[ne.length-1]+'%','넬트 최근',ne.length>1?'처음 상위 '+ne[0]+'% · 최고 상위 '+Math.min.apply(null,ne)+'%':'')}
-  if(mk.length){st+=stat(CC.mock,avg(mk),'학원·학교 모고 평균',mk.length+'회 · 최근 '+mk[mk.length-1])}
+  if(mk.length){st+=stat(CC.mock,avg(mk),'학원 모의고사 평균',mk.length+'회 · 최근 '+mk[mk.length-1])}
   if(ak.length){st+=stat(CC.acad,avg(ak),'학원 영역별 평균',ak.length+'회 · 최근 '+ak[ak.length-1])}
   h+='<div class="bar"><button id="back">목록</button>'+(s.pub?'<button id="lkone">이 학생 링크 복사</button>':'')+'</div><div class="hd"><h2>'+esc(s.name)+'</h2><span class="muted">'+esc(s.cls)+' · '+esc(s.school)+'</span></div><div class="muted">입회 '+fd(s.joined)+(span(s.joined)?' · 함께한 지 '+span(s.joined):'')+'</div>';
   h+=stBox(s);
@@ -296,10 +296,10 @@ function drawDetail(){
   st=recentTiles(s);if(st)h+='<div class="sts" style="grid-template-columns:repeat(2,1fr)">'+st+'</div>';
   h+=chart('학교 시험 점수',pts(s,['school'],'s'),{min:0,max:100,grid:[0,50,100],color:'#CF1F4F',note:'속이 빈 점은 날짜가 대략이거나 확인이 필요한 값'});
   h+=chart('전국 모고 점수',pts(s,['natl'],'s'),{min:0,max:100,grid:[0,50,100],color:'#2F6FD6'});
-  h+=chart('학원·학교 모고 점수',pts(s,['mock'],'s'),{min:0,max:100,grid:[0,50,100],color:'#3B4CCA'});
+  h+=chart('학원 모의고사 점수',pts(s,['mock'],'s'),{min:0,max:100,grid:[0,50,100],color:'#3B4CCA'});
   h+=chart('학원 영역별 점수',pts(s,['acad'],'s'),{min:0,max:100,grid:[0,50,100],color:'#8CB82B'});
   h+=chart('넬트 상위 %',pts(s,'nelt','p'),{min:0,max:100,grid:[0,25,50,75,100],color:'#7A45D1',inv:true});
-  h+='<h3>기록 (최신순)</h3>'+legend()+'<div class="row" style="margin-bottom:8px">'+(function(L){return L.map(function(q){return '<button class="sm'+(flt===q[0]?' pri':'')+'" data-act="flt" data-v="'+q[0]+'">'+q[1]+'</button>'}).join('')})([['all','전체'],['school','학교'],['natl','전국 모고'],['nelt','넬트']])+'</div><div class="row" style="margin-bottom:8px">'+(function(L){return L.map(function(q){return '<button class="sm'+(flt===q[0]?' pri':'')+'" data-act="flt" data-v="'+q[0]+'">'+q[1]+'</button>'}).join('')})([['mock','학원·학교 모고'],['acad','학원 영역별']])+'</div>';
+  h+='<h3>기록 (최신순)</h3>'+legend()+'<div class="row" style="margin-bottom:8px">'+(function(L){return L.map(function(q){return '<button class="sm'+(flt===q[0]?' pri':'')+'" data-act="flt" data-v="'+q[0]+'">'+q[1]+'</button>'}).join('')})([['all','전체'],['school','학교'],['natl','전국 모고'],['nelt','넬트']])+'</div><div class="row" style="margin-bottom:8px">'+(function(L){return L.map(function(q){return '<button class="sm'+(flt===q[0]?' pri':'')+'" data-act="flt" data-v="'+q[0]+'">'+q[1]+'</button>'}).join('')})([['mock','학원 모의고사'],['acad','학원 영역별']])+'</div>';
   var yr='';
   for(var i=s.rec.length-1;i>=0;i--){var r=s.rec[i];if(FL[flt].indexOf(r.c)<0)continue;var y=String(r.d).slice(0,4);if(y!==yr){yr=y;h+='<div class="yr">'+y+'</div>'}h+=recCard(r,i,true)}
   h+='<h3>기록 추가</h3><div class="box"><div class="row"><select id="at">'+TYPES.map(function(t){return '<option>'+esc(t)+'</option>'}).join('')+'</select><input type="date" id="ad" value="'+today()+'"><input id="as" placeholder="점수" style="width:90px"><input id="am" placeholder="메모" style="width:160px"><input id="an" placeholder="시험명(모고) 고1 25년3월" style="width:150px"><select id="ao"><option>학원</option><option>학교</option><option>셀프</option></select><button class="pri" id="aadd">추가</button><span id="amsg" class="muted"></span></div></div>';
