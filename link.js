@@ -4,7 +4,7 @@
   var W=window;if(W.__bfs||!W.fetch||!W.Response)return;W.__bfs=1;var of=W.fetch;
   var DB='projects/h-roadmap/databases/(default)/documents/';
   /* 261127 VITA 분리: VITA 홈으로 들어온 학생(localStorage vita-wn 이 이름과 같음)의 기록은 EM 의 board 가 아니라 vboard 에 읽고 쓴다. 이 학생은 표식(_on) 확인과 서버(Apps Script) 대체 경로를 쓰지 않는다. */
-  function vbOf(n){try{var w=W.localStorage.getItem('vita-wn');return (w&&w===String(n||'').replace(/\s+/g,''))?'v':false}catch(e){return false}}
+  var KEEP=["이도은","박정윤","박재현","김예서","이하늬","한라희","진예진","이동원","정민준","이지호","이상현","김하율","최승후","문준서","최신후","이채원","공민준","이호진","임채린"];/* 261212 EM보드 종료: 이 명단 밖 학생은 EM(board)이 아니라 VITA(vboard)에 읽고 쓴다. 구글 서버 대체 경로도 쓰지 않는다 */function vbOf(n){try{var nn=String(n||'').replace(/\s+/g,''),w=W.localStorage.getItem('vita-wn');if(w&&w===nn)return 'v';return (nn&&!/^샘플/.test(nn)&&KEEP.indexOf(nn)<0)?'v':false}catch(e){return false}}
   function smpOf(n){return /^샘플/.test(n)?true:vbOf(n)}
   function fbk(s,a,n){return (!/^샘플/.test(n)&&vbOf(n))?Promise.reject(new TypeError('vboard')):of.apply(s,a)}
   function dn(smp,key){return DB+(smp==='v'?'vboard':(smp?'board_s':'board'))+'/'+String(key).replace(/%/g,'%25').replace(/\//g,'%2F')}
