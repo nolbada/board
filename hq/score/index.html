@@ -118,7 +118,7 @@ svg text{font-family:inherit}
       <select id="cm"><option value="rank">줄세우기</option><option value="feed">기록 모아보기</option></select>
       <select id="ce"></select>
       <select id="cg"></select>
-      <input id="cq" placeholder="이름 검색" style="width:120px">
+      <input id="cq" placeholder="이름 또는 시험 (예: 19년3월)" style="width:190px">
       <span class="muted" id="ccnt"></span>
     </div>
     <div id="colout"></div>
@@ -448,14 +448,14 @@ function mgOK(r){var y=$('cy')?$('cy').value:'y';return y!=='y'||ay(r)===ay({d:t
 function mgRow(o,w){var s=o.s,r=o.r,out=!!s.out;if(!out)MGK++;var gg=r.g||grp(s);var nm=(out&&s.hid)?(String(ay(r)).slice(2)+' '+gg+(s.hn?' ('+s.hn+')':' 졸업생')):esc(s.name);var sub=(out?esc(String(ay(r)))+'학년도 · '+esc(gg)+(s.memo?' · '+esc(s.memo):''):esc(s.cls)+' · '+esc(s.school))+' · '+esc(r.o||'학원');var c=out?'#B9BBC4':CX(r,'mogo');return '<div class="rk" data-id="'+esc(s.id)+'"'+(out?' style="border-style:dashed"':'')+'><div class="n"'+(out?' style="color:#9A9DA8"':'')+'>'+(out?'':MGK)+'</div><div class="nm"'+(out?' style="color:#9A9DA8"':'')+'>'+nm+'<small>'+sub+'</small></div><div class="bar2"><b style="width:'+w+'%;background:'+c+'"></b></div><div class="v" style="color:'+(out?'#9A9DA8':c)+'">'+esc(disp(r))+'</div><div class="d">'+esc(r.d.slice(2))+'</div></div>'}
 function mgUI(){var sk=$('cs').value;if(!$('cy')){var y=document.createElement('select');y.id='cy';y.innerHTML='<option value="y">올해</option><option value="h">학년도 전체</option><option value="a">전체보기</option>';y.onchange=renderCol;$('ce').after(y)}$('cy').style.display=(sk==='mogo'&&$('cm').value==='rank')?'':'none';if(sk!=='mogo')return;var ce=$('ce'),gs={};[].slice.call(ce.options).forEach(function(o){if(o.value==='latest')return;var p=o.value.slice(0,2);(gs[p]=gs[p]||[]).push(o.value)});var cur=ce.value;ce.innerHTML='<option value="latest">각자 최신</option>'+Object.keys(gs).sort().map(function(p){return '<optgroup label="'+p+'">'+gs[p].map(function(k){return '<option value="'+esc(k)+'">'+esc(k)+'</option>'}).join('')+'</optgroup>'}).join('');if(cur)ce.value=cur}
 function renderCol(){
-  var sk=$('cs').value,cs=SRC[sk].cats,mode=$('cm').value,g=$('cg').value||'전체',q=norm($('cq').value),ex=$('ce').value;
+  var sk=$('cs').value,cs=SRC[sk].cats,mode=$('cm').value,g=$('cg').value||'전체',q=norm($('cq').value),ex=$('ce').value,qk=[];if(q&&!S.some(function(s){return norm(s.name).indexOf(q)>=0})){var sn={};S.forEach(function(s){s.rec.forEach(function(r){if(okR(r,sk)){var k=keyOf(r,sk);if(!sn[k]){sn[k]=1;if(norm(k).indexOf(q)>=0)qk.push(k)}}})})}
   $('ce').style.display=mode==='rank'?'':'none';if($('cy'))$('cy').style.display=(sk==='mogo'&&mode==='rank')?'':'none';
-  var ss=S.filter(function(s){return (g==='전체'||grp(s)===g)&&(!q||norm(s.name).indexOf(q)>=0)});
+  var ss=S.filter(function(s){return (g==='전체'||grp(s)===g)&&(!q||qk.length||norm(s.name).indexOf(q)>=0)});
   var h='',lowBest=(sk==='nelt');
   if(mode==='rank'){
     var rows=[];
     ss.forEach(function(s){
-      var a=s.rec.filter(function(r){return okR(r,sk)&&val(r)!=null&&(ex==='latest'||keyOf(r,sk)===ex)&&(sk!=='mogo'||mgOK(r))});
+      var a=s.rec.filter(function(r){return okR(r,sk)&&val(r)!=null&&(qk.length?qk.indexOf(keyOf(r,sk))>=0:(ex==='latest'||keyOf(r,sk)===ex))&&(sk!=='mogo'||qk.length||mgOK(r))});
       if(a.length&&!(sk==='mogo'&&s.out&&!($('cy')&&$('cy').value==='a'&&s.cmp)))rows.push({s:s,r:a[a.length-1]});
     });
     rows.sort(function(a,b){return lowBest?val(a.r)-val(b.r):val(b.r)-val(a.r)});MGK=0;
@@ -469,7 +469,7 @@ function renderCol(){
     if(!rows.length)h='<div class="muted">해당하는 기록이 없습니다</div>';
   }else{
     var all=[];
-    ss.forEach(function(s){s.rec.forEach(function(r,i){if(okR(r,sk))all.push({s:s,r:r,i:i})})});
+    ss.forEach(function(s){s.rec.forEach(function(r,i){if(okR(r,sk)&&(!qk.length||qk.indexOf(keyOf(r,sk))>=0))all.push({s:s,r:r,i:i})})});
     all.sort(function(a,b){return a.r.d<b.r.d?1:a.r.d>b.r.d?-1:0});
     $('ccnt').textContent=sk==='mogo'?'':all.length+'건';
     h=legend();
