@@ -6,7 +6,7 @@
   /* 261127 VITA 분리: VITA 홈으로 들어온 학생(localStorage vita-wn 이 이름과 같음)의 기록은 EM 의 board 가 아니라 vboard 에 읽고 쓴다. 이 학생은 표식(_on) 확인과 서버(Apps Script) 대체 경로를 쓰지 않는다. */
   var KEEP=["이도은","박정윤"];/* 261212 EM보드 종료: 이 명단 밖 학생은 EM(board)이 아니라 VITA(vboard)에 읽고 쓴다. 구글 서버 대체 경로도 쓰지 않는다 */function vbOf(n){try{var nn=String(n||'').replace(/\s+/g,''),w=W.localStorage.getItem('vita-wn');if(w&&w===nn)return 'v';return (nn&&!/^샘플/.test(nn)&&KEEP.indexOf(nn)<0)?'v':false}catch(e){return false}}
   function smpOf(n){return /^샘플/.test(n)?true:vbOf(n)}
-  function fbk(s,a,n){return (!/^샘플/.test(n)&&vbOf(n))?Promise.reject(new TypeError('vboard')):of.apply(s,a)}
+  function fbk(s,a,n){return Promise.reject(new TypeError('firebase'))}
   function dn(smp,key){return DB+(smp==='v'?'vboard':(smp?'board_s':'board'))+'/'+String(key).replace(/%/g,'%25').replace(/\//g,'%2F')}
   function chkOf(x){try{return JSON.parse((x.found.fields.chk&&x.found.fields.chk.stringValue)||'{}')}catch(e){return {}}}
   function ask(names){var ac=W.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},2500):0;
