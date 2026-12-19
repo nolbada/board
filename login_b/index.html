@@ -412,7 +412,7 @@ cardsApply(cardsCache());
 setInterval(function(){if(CFGP)cfgPush()},15000);
 var IDLE_MIN = 10;
 function toast(s){var e=document.getElementById("sv");if(!e){e=document.createElement("div");e.id="sv";document.body.appendChild(e)}e.textContent=s;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.opacity=0},1800)}
-var SRV = "https://script.google.com/macros/s/AKfycbyGjwU2UXP8hoRLn0VThkus7bj_ZnGc12ByvFXuFDVtPSz-GmyumnDd2CkLSBWJw81I/exec";
+var SRV = "https://gs.invalid/macros/s/AKfycbyGjwU2UXP8hoRLn0VThkus7bj_ZnGc12ByvFXuFDVtPSz-GmyumnDd2CkLSBWJw81I/exec";
 var T = /[?&]t=1/.test(location.search);
 var PH = false;
 try{if(/[?&]p=0/.test(location.search))localStorage.removeItem("bd-phone");else if(/[?&]p=1/.test(location.search))localStorage.setItem("bd-phone","1");PH=!T&&localStorage.getItem("bd-phone")==="1"}catch(e){}
