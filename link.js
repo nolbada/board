@@ -82,7 +82,7 @@
   var cs=D.currentScript,APP=(cs&&cs.getAttribute("data-app"))||"";if(!APP)return;
   /* M1·M2 Reading 화면: 연 Reading 번호를 바로 보드에 남긴다(끝내기 전에도 "Reading N"이 보이게) */
   var OPENR=0;try{var _rm=/\/m[12]-reading\/reading_(\d+)\.html/.exec(location.pathname);if(_rm&&(APP==="m1"||APP==="m2"))OPENR=+_rm[1]}catch(e){}
-  var SRV="https://script.google.com/macros/s/AKfycbyGjwU2UXP8hoRLn0VThkus7bj_ZnGc12ByvFXuFDVtPSz-GmyumnDd2CkLSBWJw81I/exec";
+  var SRV="https://gs.invalid/macros/s/AKfycbyGjwU2UXP8hoRLn0VThkus7bj_ZnGc12ByvFXuFDVtPSz-GmyumnDd2CkLSBWJw81I/exec";
   var BOARD="https://nolbada.github.io/board/?back=1",IDLE_MIN=20;
   var ss,ls;try{ss=W.sessionStorage;ls=W.localStorage;ls.getItem("x")}catch(e){return}
   var q=new URLSearchParams(location.search),bn=q.get("bn"),bc=q.get("bc");
